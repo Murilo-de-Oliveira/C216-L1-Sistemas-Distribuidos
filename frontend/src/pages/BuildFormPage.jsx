@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { createBuild } from "../api/builds.js";
+import { createBuild, fetchBuild, updateBuild } from "../api/builds.js";
 import { fetchHero } from "../api/heroes.js";
 import { fetchItems } from "../api/items.js";
 import ItemPicker from "../components/ItemPicker.jsx";
 import SelectedItems from "../components/SelectedItems.jsx";
 
-const MAX_ITEMS = 12; // o backend ainda não limita; ajuste conforme a regra do jogo
+const MAX_ITEMS = 12;
 
 export default function BuildFormPage() {
-    const { heroId } = useParams();
+    const { heroId: heroIdParam, buildId } = useParams();
+    const isEdit = Boolean(buildId);
     const navigate = useNavigate();
 
     const [hero, setHero] = useState(null);
     const [items, setItems] = useState([]);
-    const [status, setStatus] = useState("loading"); // loading | error | ready
+    const [status, setStatus] = useState("loading");
     const [loadError, setLoadError] = useState("");
 
     const [name, setName] = useState("");
@@ -25,27 +26,41 @@ export default function BuildFormPage() {
 
     useEffect(() => {
         const controller = new AbortController();
+        const { signal } = controller;
         setStatus("loading");
 
-        Promise.all([
-            fetchHero(heroId, controller.signal),
-            fetchItems(controller.signal),
-        ])
-            .then(([heroData, itemsData]) => {
-                setHero(heroData);
-                setItems(itemsData);
-                setStatus("ready");
-            })
-            .catch((err) => {
-                if (err.name === "AbortError") return;
-                setLoadError(
-                    err.status === 404 ? "Herói não encontrado." : err.message,
+        async function load() {
+            // na edição, o herói vem da própria build
+            const build = isEdit ? await fetchBuild(buildId, signal) : null;
+            const [heroData, itemsData] = await Promise.all([
+                fetchHero(build ? build.hero_id : heroIdParam, signal),
+                fetchItems(signal),
+            ]);
+
+            if (build) {
+                setName(build.name);
+                setDescription(build.description ?? "");
+                setSelectedIds(
+                    [...build.items]
+                        .sort((a, b) => a.position - b.position)
+                        .map((entry) => entry.item.id),
                 );
-                setStatus("error");
-            });
+            }
+            setHero(heroData);
+            setItems(itemsData);
+            setStatus("ready");
+        }
+
+        load().catch((err) => {
+            if (err.name === "AbortError") return;
+            setLoadError(
+                err.status === 404 ? "Build ou herói não encontrado." : err.message,
+            );
+            setStatus("error");
+        });
 
         return () => controller.abort();
-    }, [heroId]);
+    }, [isEdit, buildId, heroIdParam]);
 
     const itemsById = useMemo(
         () => new Map(items.map((item) => [item.id, item])),
@@ -84,15 +99,20 @@ export default function BuildFormPage() {
             return;
         }
 
+        const payload = {
+            name: name.trim(),
+            description: description.trim() || null,
+            items: selectedIds,
+        };
+
         setSubmitting(true);
         try {
-            await createBuild({
-                name: name.trim(),
-                description: description.trim() || null,
-                hero_id: Number(heroId),
-                items: selectedIds,
-            });
-            navigate(`/heroes/${heroId}`);
+            if (isEdit) {
+                await updateBuild(buildId, payload);
+            } else {
+                await createBuild({ ...payload, hero_id: hero.id });
+            }
+            navigate(`/heroes/${hero.id}`);
         } catch (err) {
             setSubmitError(err.message);
             setSubmitting(false);
@@ -101,8 +121,8 @@ export default function BuildFormPage() {
 
     return (
         <main className="page">
-            <Link to={`/heroes/${heroId}`} className="back-link">
-                ← {hero ? hero.name : "Herói"}
+            <Link to={hero ? `/heroes/${hero.id}` : "/"} className="back-link">
+                ← {hero ? hero.name : "Heróis"}
             </Link>
 
             {status === "loading" && <p>Carregando...</p>}
@@ -110,7 +130,9 @@ export default function BuildFormPage() {
 
             {status === "ready" && (
                 <form className="build-form" onSubmit={handleSubmit}>
-                    <h1>Nova build para {hero.name}</h1>
+                    <h1>
+                        {isEdit ? "Editar build de" : "Nova build para"} {hero.name}
+                    </h1>
 
                     <label htmlFor="build-name">Nome</label>
                     <input
@@ -154,7 +176,11 @@ export default function BuildFormPage() {
                     {submitError && <p role="alert">{submitError}</p>}
 
                     <button type="submit" className="primary" disabled={submitting}>
-                        {submitting ? "Salvando..." : "Salvar build"}
+                        {submitting
+                            ? "Salvando..."
+                            : isEdit
+                                ? "Salvar alterações"
+                                : "Salvar build"}
                     </button>
                 </form>
             )}

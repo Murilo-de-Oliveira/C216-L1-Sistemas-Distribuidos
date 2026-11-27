@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { deleteBuild } from "../api/builds.js";
 import { fetchHero, fetchHeroBuilds } from "../api/heroes.js";
 
 export default function HeroPage() {
@@ -8,6 +9,7 @@ export default function HeroPage() {
     const [builds, setBuilds] = useState([]);
     const [status, setStatus] = useState("loading");
     const [error, setError] = useState("");
+    const [actionError, setActionError] = useState("");
 
     useEffect(() => {
         const controller = new AbortController();
@@ -30,6 +32,17 @@ export default function HeroPage() {
 
         return () => controller.abort();
     }, [heroId]);
+
+    async function handleDelete(build) {
+        if (!window.confirm(`Apagar a build "${build.name}"?`)) return;
+        setActionError("");
+        try {
+            await deleteBuild(build.id);
+            setBuilds((current) => current.filter((b) => b.id !== build.id));
+        } catch (err) {
+            setActionError(err.message);
+        }
+    }
 
     return (
         <main className="page">
@@ -71,6 +84,7 @@ export default function HeroPage() {
                                 Nova build
                             </Link>
                         </div>
+                        {actionError && <p role="alert">{actionError}</p>}
                         {builds.length === 0 && <p>Nenhuma build para este herói ainda.</p>}
                         <ul className="build-list">
                             {builds.map((build) => (
@@ -82,6 +96,12 @@ export default function HeroPage() {
                                             <li key={entry.item.id}>{entry.item.name}</li>
                                         ))}
                                     </ol>
+                                    <div className="build-actions">
+                                        <Link to={`/builds/${build.id}/edit`}>Editar</Link>
+                                        <button type="button" className="danger" onClick={() => handleDelete(build)}>
+                                            Apagar
+                                        </button>
+                                    </div>
                                 </li>
                             ))}
                         </ul>

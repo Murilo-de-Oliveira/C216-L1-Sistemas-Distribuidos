@@ -267,3 +267,24 @@ button.primary:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+.build-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.build-actions a {
+  color: #7aa2f7;
+}
+
+button.danger {
+  padding: 0.25rem 0.75rem;
+  color: #ff7b72;
+  font: inherit;
+  background: transparent;
+  border: 1px solid #ff7b72;
+  border-radius: 6px;
+  cursor: pointer;
+}

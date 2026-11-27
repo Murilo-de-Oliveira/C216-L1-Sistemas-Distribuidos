@@ -13,6 +13,7 @@ export default function App() {
         path="*"
         element={<p className="page">Página não encontrada.</p>}
       />
+      <Route path="/builds/:buildId/edit" element={<BuildFormPage />} />
     </Routes>
   );
 }

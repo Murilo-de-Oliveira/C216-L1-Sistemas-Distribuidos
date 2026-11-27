@@ -33,3 +33,7 @@ async function request(method, path, { body, signal } = {}) {
 export const getJson = (path, signal) => request("GET", path, { signal });
 export const postJson = (path, body, signal) =>
     request("POST", path, { body, signal });
+export const putJson = (path, body, signal) =>
+    request("PUT", path, { body, signal });
+export const deleteJson = (path, signal) =>
+    request("DELETE", path, { signal });

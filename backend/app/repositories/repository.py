@@ -32,3 +32,8 @@ def delete_build(id: int, session: Session) -> None:
 def list_build_by_hero(id, session: Session) -> list[Build]:
     stmt = select(Build).options(selectinload(Build.items).joinedload(BuildItem.item)).where(Build.hero_id == id).order_by(Build.created_at.desc())
     return list(session.scalars(stmt))
+
+def get_existing_item_ids(ids: list[int], session: Session) -> set[int]:
+    if not ids:
+        return set()
+    return set(session.scalars(select(Item.id).where(Item.id.in_(ids))))

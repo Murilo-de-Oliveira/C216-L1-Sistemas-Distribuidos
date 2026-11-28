@@ -12,17 +12,22 @@ export default defineConfig({
     test: {
         environment: "jsdom",
         globals: true,
-        setupFiles: "./tests/setup.js",
+        setupFiles: ["./tests/test/setup.js"],
         include: [
-            "tests/unit/**/*.test.{js,jsx}",
-            "tests/integration/**/*.test.{js,jsx}",
+            "tests/*.test.{js,jsx}",
+            "tests/api/*.test.{js,jsx}",
+            "tests/components/*.test.{js,jsx}",
+            "tests/pages/*.test.{js,jsx}",
         ],
+        css: false,
     },
     server: {
         port: 5173,
         proxy: {
             "/api": {
-                target: "http://localhost:8000",
+                target: process.env.API_PROXY_TARGET ??
+                    process.env.VITE_API_URL ??
+                    "http://localhost:8000",
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/api/, ""),
             },

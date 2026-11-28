@@ -1,4 +1,4 @@
-.PHONY: install test test-cov lint format run docker-build docker-up docker-down docker-restart docker-logs docker-clean db-upgrade db-downgrade db-current db-history db-migration frontend-install frontend-dev frontend-lint frontend-format frontend-check frontend-test frontend-test-e2e frontend-build check-all
+.PHONY: install test test-cov lint format run docker-build docker-up docker-down docker-restart docker-logs docker-clean db-upgrade db-downgrade db-current db-history db-migration frontend-install frontend-dev frontend-lint frontend-format frontend-check frontend-test frontend-test-e2e frontend-build check-all docker-seed docker-setup
 
 BACKEND := cd backend
 POETRY := $(BACKEND) && poetry run
@@ -23,24 +23,6 @@ format:
 
 run:
 	$(POETRY) uvicorn app.main:app --reload
-
-docker-build:
-	$(COMPOSE) build --no-cache
-
-docker-up:
-	$(COMPOSE) up -d
-
-docker-down:
-	$(COMPOSE) down
-
-docker-restart:
-	$(COMPOSE) docker-down docker-up
-
-docker-logs:
-	$(COMPOSE) logs -format
-
-docker-clean:
-	$(COMPOSE) down -v
 
 db-upgrade:
 	docker compose exec api alembic upgrade head
@@ -80,6 +62,30 @@ frontend-test-e2e:
 
 frontend-build:
 	$(NPM) run build
+
+docker-build:
+	$(COMPOSE) build --no-cache
+
+docker-up:
+	$(COMPOSE) up -d
+
+docker-down:
+	$(COMPOSE) down
+
+docker-restart:
+	$(COMPOSE) docker-down docker-up
+
+docker-logs:
+	$(COMPOSE) logs -format
+
+docker-clean:
+	$(COMPOSE) down -v
+
+docker-seed:
+	docker compose run --rm api python -m app.utils.seed
+
+docker-setup: 
+	docker-up db-upgrade docker-seed
 
 check-all: lint test frontend-check frontend-test frontend-build frontend-test-e2e
 

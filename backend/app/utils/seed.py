@@ -1,16 +1,22 @@
 import json
-from typing import Annotated
 from pathlib import Path
-from fastapi import Depends
+ 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from app.schemas.hero import Hero
-from app.schemas.item import Item
+from sqlalchemy.orm import Session
+ 
+from app.core.config import DATABASE_URL
 from app.models.models import Hero, Item
-from pprint import pprint
-
-
-def hero_from_json(raw: dict):
+ 
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"  # app/data
+HEROES_PATH = DATA_DIR / "heroes.json"
+ITEMS_PATH = DATA_DIR / "items.json"
+ 
+ 
+def rgb_to_hex(rgb: list[int]) -> str:
+    return "#%02x%02x%02x" % tuple(rgb)
+ 
+ 
+def hero_from_json(raw: dict) -> Hero:
     return Hero(
         id=raw["id"],
         name=raw["name"],
@@ -19,40 +25,45 @@ def hero_from_json(raw: dict):
         complexity=raw["complexity"],
         icon_url=raw["images"]["icon_hero_card_webp"],
         tags=raw["tags"],
-        color_ui='#%02x%02x%02x' % tuple(raw["colors"]["ui"]),
-        color_style='#%02x%02x%02x' % tuple(raw["colors"]["style"])
+        color_ui=rgb_to_hex(raw["colors"]["ui"]),
+        color_style=rgb_to_hex(raw["colors"]["style"]),
     )
-
-def item_from_json(raw: dict):
+ 
+ 
+def item_from_json(raw: dict) -> Item:
     return Item(
         name=raw["name"],
-        shop_image=raw["shop_image"],
-        item_slot_type=raw["item_slot_type"],
-        item_tier=raw["item_tier"],
-        cost=raw["cost"]
+        shop_image=raw.get("shop_image"),
+        item_slot_type=raw.get("item_slot_type"),
+        item_tier=raw.get("item_tier"),
+        cost=raw.get("cost"),
     )
-
-def main():
-    engine = create_engine("postgresql+psycopg://app:app@localhost:5432/app", echo=True)
-    Session = sessionmaker(engine)
-
-    with Session() as session:
-        path = Path("C:/Users/thepl/Desktop/heroes.json")
-        raw_heroes = json.loads(path.read_text(encoding="utf-8"))
-        playable = [h for h in raw_heroes if h.get("player_selectable") and not h.get("disabled")]
-        for raw in playable:
-            session.merge(hero_from_json(raw))
-        session.commit()
-        print(len(playable))
-
-        path = Path("C:/Users/thepl/Desktop/items.json")
-        raw_items = json.loads(path.read_text(encoding="utf-8"))
-        items = [i for i in raw_items if i.get("shopable")]
-        for raw in items:
-            pprint(raw)
-            session.merge(item_from_json(raw))
-        session.commit()
-        print(len(items))
-
+ 
+ 
+def load_json(path: Path) -> list[dict]:
+    return json.loads(path.read_text(encoding="utf-8"))
+ 
+ 
+def import_heroes(session: Session, path: Path = HEROES_PATH) -> int:
+    playable = [h for h in load_json(path) if h.get("player_selectable") and not h.get("disabled")]
+    for raw in playable:
+        session.merge(hero_from_json(raw))
+    return len(playable)
+ 
+ 
+def import_items(session: Session, path: Path = ITEMS_PATH) -> int:
+    items = [i for i in load_json(path) if i.get("shopable")]
+    for raw in items:
+        session.merge(item_from_json(raw))
+    return len(items)
+ 
+ 
+def main() -> None:
+    engine = create_engine(DATABASE_URL)
+    with Session(engine) as session, session.begin():
+        print("heróis:", import_heroes(session))
+        print("itens:", import_items(session))
+ 
+ 
 if __name__ == "__main__":
     main()

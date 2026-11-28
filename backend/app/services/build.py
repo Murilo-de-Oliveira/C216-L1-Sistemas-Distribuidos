@@ -1,18 +1,18 @@
 from fastapi import HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.schemas.build import BuildCreate, BuildUpdate
+from app.database.connection import Session
 from app.models.models import Build, BuildItem, Item
 from app.repositories.repository import (
     create_build,
     delete_build,
+    get_all_items,
     get_build,
     get_existing_item_ids,
     get_hero_by_id,
     list_build_by_hero,
-    get_all_items,
 )
-from app.database.connection import Session
+from app.schemas.build import BuildCreate, BuildUpdate
 
 MAX_ITEMS = 12
 

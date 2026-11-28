@@ -1,7 +1,9 @@
-from pathlib import Path
 import json
-from pydantic import BaseModel, ConfigDict
+from pathlib import Path
 from pprint import pprint
+
+from pydantic import BaseModel, ConfigDict
+
 
 class Hero(BaseModel):
     id: int

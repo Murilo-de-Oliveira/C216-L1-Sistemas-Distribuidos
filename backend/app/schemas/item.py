@@ -1,7 +1,9 @@
-from pathlib import Path
 import json
-from pydantic import BaseModel
+from pathlib import Path
 from pprint import pprint
+
+from pydantic import BaseModel
+
 
 class Item(BaseModel):
     id: int

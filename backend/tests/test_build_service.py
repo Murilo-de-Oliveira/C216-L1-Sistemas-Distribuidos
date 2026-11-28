@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from fastapi import HTTPException
@@ -211,8 +211,8 @@ class TestListByHero:
         old = create(session, name="Antiga")
         new = create(session, name="Nova")
         # datas explícitas: não depende da resolução do relógio
-        old.created_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
-        new.created_at = datetime(2026, 6, 1, tzinfo=timezone.utc)
+        old.created_at = datetime(2026, 1, 1, tzinfo=UTC)
+        new.created_at = datetime(2026, 6, 1, tzinfo=UTC)
         session.commit()
 
         names = [b.name for b in service.list_build_by_hero_service(1, session)]

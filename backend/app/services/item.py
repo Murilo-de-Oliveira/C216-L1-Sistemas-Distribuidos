@@ -1,8 +1,8 @@
 from fastapi import HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.repositories import repository
 from app.database.connection import Session
+from app.repositories import repository
 
 
 def get_item_by_id(id: int, session: Session):

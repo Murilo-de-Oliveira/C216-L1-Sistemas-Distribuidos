@@ -1,9 +1,10 @@
 import logging
+
 from fastapi import APIRouter, HTTPException, status
 
+from app.database.connection import SessionDep
 from app.schemas.item import Item
 from app.services import item as service
-from app.database.connection import SessionDep
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Itens"], prefix="/items")

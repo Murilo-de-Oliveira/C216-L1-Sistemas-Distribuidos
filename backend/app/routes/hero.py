@@ -1,11 +1,12 @@
 import logging
+
 from fastapi import APIRouter, HTTPException, status
 
-from app.schemas.hero import Hero
-from app.schemas.build import BuildOut
-from app.services import hero as hero_service
-from app.services import build as build_service
 from app.database.connection import SessionDep
+from app.schemas.build import BuildOut
+from app.schemas.hero import Hero
+from app.services import build as build_service
+from app.services import hero as hero_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Heróis"], prefix="/heroes")

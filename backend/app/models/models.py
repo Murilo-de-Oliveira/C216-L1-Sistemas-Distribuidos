@@ -1,7 +1,10 @@
-from app.database.base import Base
+from datetime import UTC, datetime
+
 from sqlalchemy import JSON, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from datetime import datetime, timezone
+
+from app.database.base import Base
+
 
 class Hero(Base):
     __tablename__ = "heroes"
@@ -35,7 +38,7 @@ class Build(Base):
     name: Mapped[str]
     description: Mapped[str | None]
     hero_id: Mapped[int] = mapped_column(ForeignKey("heroes.id"))
-    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
 
     hero: Mapped[Hero] = relationship(back_populates="builds")
     items: Mapped[list["BuildItem"]] = relationship(

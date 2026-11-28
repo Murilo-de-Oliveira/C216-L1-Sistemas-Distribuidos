@@ -1,6 +1,9 @@
-from pydantic import BaseModel, ConfigDict
 from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
+
 from app.schemas.item import Item
+
 
 class BuildCreate(BaseModel):
     name: str

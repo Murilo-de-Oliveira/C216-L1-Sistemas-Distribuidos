@@ -3,11 +3,9 @@ from logging.config import fileConfig
 from sqlalchemy import create_engine, pool
 
 from alembic import context
-
+from app.core.config import DATABASE_URL
 from app.database.base import Base
 from app.models.models import Hero, Item  # noqa: F401
-
-from app.core.config import DATABASE_URL
 
 config = context.config
 

@@ -3,12 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routes.hero import router as hero_router
 from app.routes.item import router as item_router
 from app.routes.build import router as build_router
+from app.core.config import CORS_ORIGINS
 
 def create_app() -> FastAPI:
     app = FastAPI()
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=CORS_ORIGINS,
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],

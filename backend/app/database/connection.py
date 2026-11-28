@@ -4,8 +4,9 @@ from fastapi import Depends
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.core.config import DATABASE_URL
 
-engine = create_engine("postgresql+psycopg://app:app@localhost:5432/app", echo=True)
+engine = create_engine(DATABASE_URL, echo=True)
 Session = sessionmaker(engine)
 
 

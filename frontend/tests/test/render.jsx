@@ -3,9 +3,9 @@ import { MemoryRouter } from "react-router";
 import App from "../../src/App.jsx";
 
 export function renderApp(path = "/") {
-    return render(
-        <MemoryRouter initialEntries={[path]}>
-            <App />
-        </MemoryRouter>,
-    );
+	return render(
+		<MemoryRouter initialEntries={[path]}>
+			<App />
+		</MemoryRouter>,
+	);
 }

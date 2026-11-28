@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import {
-	HERO,
 	chosenItemNames,
 	cleanupE2eBuilds,
+	HERO,
 	pickFirstItems,
 	uniqueName,
 } from "./helpers.js";

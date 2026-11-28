@@ -50,7 +50,10 @@ describe("Home", () => {
 
 	it("mostra o erro quando a API falha", async () => {
 		server.use(
-			http.get("*/api/heroes/all_heroes", () => new HttpResponse("boom", { status: 500 })),
+			http.get(
+				"*/api/heroes/all_heroes",
+				() => new HttpResponse("boom", { status: 500 }),
+			),
 		);
 
 		renderApp("/");

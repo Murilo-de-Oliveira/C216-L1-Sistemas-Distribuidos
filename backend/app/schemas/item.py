@@ -21,7 +21,7 @@ def item_from_json():
     items = []
 
     for item in raw_list:
-        if(item["shopable"]):
+        if item["shopable"]:
             pprint(item)
             print(
                 Item(
@@ -30,9 +30,10 @@ def item_from_json():
                     shop_image=item["shop_image"],
                     item_slot_type=item["item_slot_type"],
                     item_tier=item["item_tier"],
-                    cost=item["cost"]
+                    cost=item["cost"],
                 )
             )
+
 
 if __name__ == "__main__":
     print(item_from_json())

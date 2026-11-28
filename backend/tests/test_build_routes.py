@@ -6,7 +6,12 @@ from tests.helpers import BIG_ITEM_ID, body_item_ids
 
 
 def payload(items=(3, 1, 2), hero_id=1, name="Burn", description="Build de queima"):
-    return {"name": name, "description": description, "hero_id": hero_id, "items": list(items)}
+    return {
+        "name": name,
+        "description": description,
+        "hero_id": hero_id,
+        "items": list(items),
+    }
 
 
 def update_payload(items=(1, 2, 3), name="Novo nome", description=None):
@@ -33,7 +38,11 @@ class TestCreateRoute:
         assert response.status_code == 201
         body = response.json()
         assert body["id"] > 0
-        assert (body["name"], body["description"], body["hero_id"]) == ("Burn", "Build de queima", 1)
+        assert (body["name"], body["description"], body["hero_id"]) == (
+            "Burn",
+            "Build de queima",
+            1,
+        )
         assert body["created_at"]
         assert body_item_ids(body) == [3, 1, 2]
         assert [entry["position"] for entry in body["items"]] == [0, 1, 2]
@@ -46,7 +55,9 @@ class TestCreateRoute:
         assert body_item_ids(create(client, items=[BIG_ITEM_ID])) == [BIG_ITEM_ID]
 
     def test_description_is_optional(self, client):
-        response = client.post("/builds", json={"name": "x", "hero_id": 1, "items": [1]})
+        response = client.post(
+            "/builds", json={"name": "x", "hero_id": 1, "items": [1]}
+        )
         assert response.status_code == 201
         assert response.json()["description"] is None
 
@@ -77,7 +88,14 @@ class TestCreateRoute:
             {"name": "x", "hero_id": 1, "items": "1,2"},  # items não é lista
             {"name": "x", "hero_id": 1, "items": ["a"]},  # item não numérico
         ],
-        ids=["sem_name", "sem_hero_id", "sem_items", "hero_id_texto", "items_texto", "item_texto"],
+        ids=[
+            "sem_name",
+            "sem_hero_id",
+            "sem_items",
+            "hero_id_texto",
+            "items_texto",
+            "item_texto",
+        ],
     )
     def test_malformed_payload_returns_422(self, client, body):
         assert client.post("/builds", json=body).status_code == 422
@@ -143,12 +161,16 @@ class TestUpdateRoute:
 
     def test_description_can_be_cleared(self, client):
         build = create(client, description="algo")
-        response = client.put(f"/builds/{build['id']}", json=update_payload(description=None))
+        response = client.put(
+            f"/builds/{build['id']}", json=update_payload(description=None)
+        )
         assert response.json()["description"] is None
 
     def test_same_items_in_new_order(self, client):
         build = create(client, items=[1, 2, 3])
-        response = client.put(f"/builds/{build['id']}", json=update_payload(items=[3, 2, 1]))
+        response = client.put(
+            f"/builds/{build['id']}", json=update_payload(items=[3, 2, 1])
+        )
         assert body_item_ids(response.json()) == [3, 2, 1]
 
     def test_build_not_found(self, client):
@@ -163,7 +185,8 @@ class TestUpdateRoute:
         build = create(client, items=[1, 2, 3])
 
         response = client.put(
-            f"/builds/{build['id']}", json=update_payload(items=items, name="NAO DEVE SALVAR")
+            f"/builds/{build['id']}",
+            json=update_payload(items=items, name="NAO DEVE SALVAR"),
         )
 
         assert response.status_code == status
@@ -233,7 +256,9 @@ def test_full_crud_flow(client):
 
     assert body_item_ids(client.get(f"/builds/{build_id}").json()) == [1, 2, 3]
 
-    updated = client.put(f"/builds/{build_id}", json=update_payload(items=[3, 1], name="v2"))
+    updated = client.put(
+        f"/builds/{build_id}", json=update_payload(items=[3, 1], name="v2")
+    )
     assert updated.status_code == 200
     assert body_item_ids(updated.json()) == [3, 1]
 

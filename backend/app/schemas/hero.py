@@ -24,7 +24,7 @@ def hero_from_json():
     raw = json.loads(path.read_text(encoding="utf-8"))
 
     for i in raw:
-        if (i["disabled"] == False and i["player_selectable"]):
+        if i["disabled"] == False and i["player_selectable"]:
             pprint(i["name"])
             hero = Hero(
                 id=i["id"],
@@ -34,8 +34,8 @@ def hero_from_json():
                 complexity=i["complexity"],
                 icon_url=i["images"]["icon_hero_card_webp"],
                 tags=i["tags"],
-                color_ui='#%02x%02x%02x' % tuple(i["colors"]["ui"]),
-                color_style='#%02x%02x%02x' % tuple(i["colors"]["style"])
+                color_ui="#%02x%02x%02x" % tuple(i["colors"]["ui"]),
+                color_style="#%02x%02x%02x" % tuple(i["colors"]["style"]),
             )
             pprint(hero)
 

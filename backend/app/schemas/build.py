@@ -11,16 +11,19 @@ class BuildCreate(BaseModel):
     hero_id: int
     items: list[int]
 
+
 class BuildUpdate(BaseModel):
     name: str | None = None
     description: str | None = None
     items: list[int] = []
 
+
 class BuildItemOut(BaseModel):
     position: int
     item: Item
-    
+
     model_config = ConfigDict(from_attributes=True)
+
 
 class BuildOut(BaseModel):
     id: int

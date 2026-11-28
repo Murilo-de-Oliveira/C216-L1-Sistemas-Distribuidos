@@ -11,8 +11,12 @@ from tests.conftest import SEEDED_ITEM_IDS
 from tests.helpers import BIG_ITEM_ID, item_ids
 
 
-def create(session, items=(3, 1, 2), hero_id=1, name="Burn", description="Build de queima"):
-    payload = BuildCreate(name=name, description=description, hero_id=hero_id, items=list(items))
+def create(
+    session, items=(3, 1, 2), hero_id=1, name="Burn", description="Build de queima"
+):
+    payload = BuildCreate(
+        name=name, description=description, hero_id=hero_id, items=list(items)
+    )
     return service.create_build_service(payload, session)
 
 
@@ -33,7 +37,11 @@ class TestCreate:
         build = create(session, items=[3, 1, 2])
 
         assert build.id is not None
-        assert (build.name, build.description, build.hero_id) == ("Burn", "Build de queima", 1)
+        assert (build.name, build.description, build.hero_id) == (
+            "Burn",
+            "Build de queima",
+            1,
+        )
         assert item_ids(build) == [3, 1, 2]
         assert sorted(bi.position for bi in build.items) == [0, 1, 2]
 
@@ -101,12 +109,16 @@ class TestGet:
 class TestUpdate:
     def test_changes_name_and_description(self, session):
         build = create(session, items=[1, 2])
-        updated = update(session, build.id, [1, 2], name="Renomeada", description="nova desc")
+        updated = update(
+            session, build.id, [1, 2], name="Renomeada", description="nova desc"
+        )
         assert (updated.name, updated.description) == ("Renomeada", "nova desc")
 
     def test_can_clear_description(self, session):
         build = create(session, description="algo")
-        assert update(session, build.id, [1, 2, 3], description=None).description is None
+        assert (
+            update(session, build.id, [1, 2, 3], description=None).description is None
+        )
 
     def test_replaces_items_and_order(self, session):
         build = create(session, items=[1, 2, 3])

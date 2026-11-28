@@ -19,7 +19,9 @@ MAX_ITEMS = 12
 
 def _validate_items(item_ids: list[int], session: Session) -> None:
     if not item_ids:
-        raise HTTPException(status_code=422, detail="A build precisa ter ao menos 1 item")
+        raise HTTPException(
+            status_code=422, detail="A build precisa ter ao menos 1 item"
+        )
     if len(item_ids) > MAX_ITEMS:
         raise HTTPException(
             status_code=422, detail=f"Máximo de {MAX_ITEMS} itens por build"
@@ -42,16 +44,16 @@ def _validate_items(item_ids: list[int], session: Session) -> None:
 
 
 def _to_build_items(item_ids: list[int]) -> list[BuildItem]:
-    return [BuildItem(item_id=item_id, position=pos) for pos, item_id in enumerate(item_ids)]
+    return [
+        BuildItem(item_id=item_id, position=pos) for pos, item_id in enumerate(item_ids)
+    ]
 
 
 def _get_build_or_404(id: int, session: Session) -> Build:
     try:
         build = get_build(id, session)
     except SQLAlchemyError as exc:
-        raise HTTPException(
-            status_code=500, detail="Erro ao buscar a build"
-        ) from exc
+        raise HTTPException(status_code=500, detail="Erro ao buscar a build") from exc
 
     if build is None:
         raise HTTPException(status_code=404, detail="Build não encontrada")
@@ -142,6 +144,4 @@ def list_all_items_service(session: Session) -> list[Item]:
     try:
         return get_all_items(session)
     except SQLAlchemyError as exc:
-        raise HTTPException(
-            status_code=500, detail="Erro ao listar os itens"
-        ) from exc
+        raise HTTPException(status_code=500, detail="Erro ao listar os itens") from exc

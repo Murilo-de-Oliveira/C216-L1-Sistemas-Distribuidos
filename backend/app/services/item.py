@@ -9,9 +9,7 @@ def get_item_by_id(id: int, session: Session):
     try:
         item = repository.get_item_by_id(id, session)
     except SQLAlchemyError as exc:
-        raise HTTPException(
-            status_code=500, detail="Erro ao buscar o item"
-        ) from exc
+        raise HTTPException(status_code=500, detail="Erro ao buscar o item") from exc
 
     if item is None:
         raise HTTPException(status_code=404, detail="Item não encontrado")

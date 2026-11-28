@@ -61,7 +61,7 @@ jobs:
           cache-dependency-path: backend/poetry.lock
 
       - name: Install dependências
-        run: poetry install --no-interaction
+        run: poetry install --no-root --no-interaction
 
       - name: Run tests
         run: poetry run pytest -v --cov=app --cov-report=term-missing

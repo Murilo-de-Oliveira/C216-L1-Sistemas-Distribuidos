@@ -9,7 +9,6 @@ Create Date: 2026-11-23 23:02:59.908582
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-
 from alembic import op
 
 # revision identifiers, used by Alembic.

@@ -13,7 +13,7 @@ ITEMS_PATH = DATA_DIR / "items.json"
 
 
 def rgb_to_hex(rgb: list[int]) -> str:
-    return "#%02x%02x%02x" % tuple(rgb)
+    return "#{:02x}{:02x}{:02x}".format(*tuple(rgb))
 
 
 def hero_from_json(raw: dict) -> Hero:

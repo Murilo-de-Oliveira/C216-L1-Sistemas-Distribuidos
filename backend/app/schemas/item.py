@@ -18,7 +18,6 @@ def item_from_json():
     path = Path("C:/Users/thepl/Desktop/items.json")
     raw_list = json.loads(path.read_text(encoding="utf-8"))
 
-    items = []
 
     for item in raw_list:
         if item["shopable"]:

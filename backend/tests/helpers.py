@@ -4,29 +4,29 @@ BIG_ITEM_ID = 2951612397
 
 
 def make_hero(id: int = 1, name: str = "Infernus", **overrides) -> Hero:
-    data = dict(
-        id=id,
-        name=name,
-        hero_type="mystic",
-        complexity=1,
-        lore="lore",
-        tags=["a", "b"],
-        icon_url="https://example.com/icon.webp",
-        color_ui="#ff462d",
-        color_style="#c93c26",
-    )
+    data = {
+        "id": id,
+        "name": name,
+        "hero_type": "mystic",
+        "complexity": 1,
+        "lore": "lore",
+        "tags": ["a", "b"],
+        "icon_url": "https://example.com/icon.webp",
+        "color_ui": "#ff462d",
+        "color_style": "#c93c26",
+    }
     return Hero(**{**data, **overrides})
 
 
 def make_item(id: int, **overrides) -> Item:
-    data = dict(
-        id=id,
-        name=f"Item {id}",
-        shop_image=f"https://example.com/{id}.png",
-        item_slot_type="weapon",
-        item_tier=1,
-        cost=500,
-    )
+    data = {
+        "id": id,
+        "name": f"Item {id}",
+        "shop_image": f"https://example.com/{id}.png",
+        "item_slot_type": "weapon",
+        "item_tier": 1,
+        "cost": 500,
+    }
     return Item(**{**data, **overrides})
 
 

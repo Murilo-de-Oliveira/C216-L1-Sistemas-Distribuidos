@@ -5,6 +5,8 @@ Repositório para atividades práticas da matéria de Sistemas Distribuídos
 
 Sistema simples para montar **builds** de heróis de Deadlock: uma build é um herói mais uma lista **ordenada** de itens (ordem de compra). Os dados de heróis e itens vêm da [Deadlock Assets API](https://assets.deadlock-api.com) e ficam salvos em JSON, de onde são importados para o Postgres.
 
+A apresentação do projeto pode ser acessada [aqui](https://youtu.be/6QsIvWn_pXQ).
+
 ## Stack
 
 | Parte | Tecnologias |
